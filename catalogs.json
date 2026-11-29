@@ -1,7 +1,43 @@
 {
   "folderUrl": "https://drive.google.com/drive/folders/1U2_lMcMB8IxVL-1HVIHtF8N9FarJ18aL",
-  "generated": "2026-11-22T14:12:48.532Z",
+  "generated": "2026-11-29T15:13:34.993Z",
   "catalogs": [
+    {
+      "id": "downen-jill-emplacement",
+      "title": "Downen Jill : Emplacement",
+      "subtitle": "",
+      "category": "Exhibition",
+      "date": "",
+      "driveFileId": "1OOE2LAUe6cq23CNGk9sSG1o8toZuXrjY",
+      "coverImage": "covers/downen-jill-emplacement.jpg",
+      "pageCount": 0,
+      "featured": true,
+      "color": null
+    },
+    {
+      "id": "sleet-thomas-down-river-prayer-is-verb",
+      "title": "Sleet Thomas : Down River Prayer Is Verb",
+      "subtitle": "",
+      "category": "Exhibition",
+      "date": "",
+      "driveFileId": "12prq9x8hy-jA3roo_YonPYwanrfItepe",
+      "coverImage": "covers/sleet-thomas-down-river-prayer-is-verb.jpg",
+      "pageCount": 0,
+      "featured": false,
+      "color": null
+    },
+    {
+      "id": "schwaiger-frank-alchemy",
+      "title": "Schwaiger Frank : Alchemy",
+      "subtitle": "",
+      "category": "Exhibition",
+      "date": "",
+      "driveFileId": "1HPUiDMTVrrWPeSO5ZZE3W2FBv0r_TXx_",
+      "coverImage": "covers/schwaiger-frank-alchemy.jpg",
+      "pageCount": 0,
+      "featured": false,
+      "color": null
+    },
     {
       "id": "colangelo-carmon-20-year-survey",
       "title": "Colangelo Carmon : 20 Year Survey",
@@ -11,7 +47,7 @@
       "driveFileId": "1AVpBFgtYJ53TQi4ZqvnHAMIuj5IQmE4_",
       "coverImage": "covers/colangelo-carmon-20-year-survey.jpg",
       "pageCount": 0,
-      "featured": true,
+      "featured": false,
       "color": null
     },
     {
