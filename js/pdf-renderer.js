@@ -27,8 +27,16 @@ class PDFRenderer {
   async load(url) {
     this.destroy();
 
+    // Safari (and every browser on iPhone and iPad, which all use Safari's engine)
+    // draws some of the catalogues' embedded fonts with parts of letters missing,
+    // e.g. the Segoe UI in Thomas Sleet's catalogue. There, PDF.js draws each
+    // letter's outline itself instead of handing the font to the browser.
+    const ua = navigator.userAgent;
+    const webkitOnly = /AppleWebKit/.test(ua) && !/(Chrome|Chromium|Edg|OPR)\//.test(ua);
+
     const loadingTask = pdfjsLib.getDocument({
       url,
+      disableFontFace: webkitOnly,
       cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',
       cMapPacked: true,
       enableXfa: false,
