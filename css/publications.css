@@ -403,3 +403,48 @@
   .share-panel { right: 12px; bottom: calc(var(--reader-toolbar-height) + 8px); }
   .share-link input, .share-copy { font-size: 16px; }   /* no zoom-in on iPhone */
 }
+
+
+/* ── 6. Page thumbnails and keyboard shortcuts: airy white ────────────────
+   The same frosted white as More catalogs and Share, in place of the black
+   panel and black backdrop. */
+.reader-thumbnails {
+  width: 176px;
+  background: rgba(255, 255, 255, .78);
+  -webkit-backdrop-filter: blur(22px) saturate(1.1); backdrop-filter: blur(22px) saturate(1.1);
+  border-left: 1px solid rgba(0, 0, 0, .06);
+  box-shadow: -18px 0 50px -30px rgba(0, 0, 0, .18);
+  scrollbar-color: rgba(0, 0, 0, .18) transparent;
+}
+.reader-thumbnails::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, .18); }
+.reader-thumbnails .thumbnails-list { padding: 18px 20px; gap: 16px; }
+.reader-thumbnails .thumbnail-item {
+  border: 0; outline: 1px solid transparent; outline-offset: 3px;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, .04), 0 8px 16px -10px rgba(0, 0, 0, .3);
+  transition: outline-color .2s ease, transform .3s cubic-bezier(.22, 1, .36, 1);
+}
+.reader-thumbnails .thumbnail-item:hover { transform: translateY(-2px); outline-color: rgba(0, 0, 0, .15); }
+.reader-thumbnails .thumbnail-item.active { outline-color: var(--color-text); }
+.reader-thumbnails .thumbnail-num {
+  position: static; display: block; padding-top: 6px; background: transparent;
+  font-family: var(--font-primary); font-size: .62rem; letter-spacing: .12em; color: var(--color-text-muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reader-thumbnails:not([hidden]) { animation: thumbs-in .35s cubic-bezier(.22, 1, .36, 1) both; }
+}
+@keyframes thumbs-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+
+.shortcuts-backdrop {
+  background: rgba(255, 255, 255, .35);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.shortcuts-content {
+  background: rgba(255, 255, 255, .86);
+  -webkit-backdrop-filter: blur(22px) saturate(1.1); backdrop-filter: blur(22px) saturate(1.1);
+  border: 1px solid rgba(255, 255, 255, .6);
+  box-shadow: 0 18px 50px -22px rgba(0, 0, 0, .22);
+}
+.shortcuts-content .shortcuts-heading {
+  font-family: var(--font-primary); font-size: .75rem; font-weight: 400; letter-spacing: .2em; text-transform: uppercase;
+}
+.shortcuts-content kbd { background: rgba(255, 255, 255, .7); border-color: rgba(0, 0, 0, .12); font-weight: 500; }
