@@ -27,6 +27,8 @@ const Selected = (() => {
     speed: 26,             // how fast the row drifts, in pixels per second
     title: 'Publications',
     label: 'Selected publications',
+    buyUrl: 'https://www.lulu.com/spotlight/brunodavidgallerypublications',   // printed copies; '' to leave the link out
+    buyLabel: 'Purchase catalogs',
     showsUrl: '/api/current',   // answers { shows: [{ artist, title }] }; '' to skip
     // "-rj" asks Google for a JPEG; left alone it sends a PNG several times the size
     coverUrl: (c, w, plain) => `https://lh3.googleusercontent.com/d/${encodeURIComponent(c.driveFileId)}=w${w}${plain ? '' : '-rj'}`,
@@ -173,7 +175,10 @@ const Selected = (() => {
     container.innerHTML = `
       <section class="sp" aria-labelledby="sp-title">
         <div class="sp-inner">
-          <h1 class="sp-title" id="sp-title">${esc(o.title)}</h1>
+          <div class="sp-head">
+            <h1 class="sp-title" id="sp-title">${esc(o.title)}</h1>
+            ${o.buyUrl ? `<a class="sp-buy" href="${esc(o.buyUrl)}" target="_blank" rel="noopener noreferrer">${esc(o.buyLabel)}</a>` : ''}
+          </div>
           <h2 class="sp-label" id="sp-label">${esc(o.label)}</h2>
         </div>
         <div class="sp-viewport" role="group" aria-labelledby="sp-label">
@@ -198,6 +203,7 @@ const Selected = (() => {
     // the row is moved with a transform only; undo any scrolling a browser does to reveal a focused cover
     viewport.addEventListener('scroll', () => { if (viewport.scrollLeft) viewport.scrollLeft = 0; });
     viewport.addEventListener('error', onImgError, true);
+    viewport.addEventListener('load', onImgLoad, true);     // each cover fades in once it has arrived
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onUp);
@@ -215,6 +221,7 @@ const Selected = (() => {
     count = list.length;
     track.dataset.ids = list.map(c => c.id).join(' ');
     track.innerHTML = list.map(c => itemHTML(c, false)).join('');
+    settle();
     track._list = list;
     offset = 0;
     // library.js renders while the page is still hidden, so measure whenever the row gets a size
@@ -248,6 +255,7 @@ const Selected = (() => {
       const copy = list.map(c => itemHTML(c, true)).join('');
       const keep = track.querySelector('.sp-item:not([aria-hidden]) a:focus');
       track.innerHTML = copy + real + new Array(sets - 2).fill(copy).join('');
+      settle();
       track.dataset.sets = String(sets);
       if (keep) { const again = track.querySelector(`.sp-item:not([aria-hidden]) a[href="${keep.getAttribute('href')}"]`); if (again) again.focus({ preventScroll: true }); }
     }
@@ -386,6 +394,23 @@ const Selected = (() => {
    * A cover that will not load is asked for once more the plain way (in case Google ever stops
    * honouring the JPEG option). If that fails too it leaves its plain titled block, not a broken image.
    */
+  /** A cover that has arrived is shown with a short fade, once it is decoded, so it never flashes in. */
+  function showCover(img, instantly) {
+    if (img.classList.contains('is-in')) return;
+    if (instantly) { img.classList.add('is-instant', 'is-in'); return; }
+    const done = () => requestAnimationFrame(() => img.classList.add('is-in'));
+    if (img.decode) img.decode().then(done, done); else done();
+  }
+  function onImgLoad(e) {
+    if (e.target && e.target.tagName === 'IMG') showCover(e.target, false);
+  }
+  /** After the row is rebuilt: covers the browser already has appear at once, with no fade. */
+  function settle() {
+    track.querySelectorAll('.sp-cover img').forEach(img => {
+      if (img.complete && img.naturalWidth) showCover(img, true);
+    });
+  }
+
   function onImgError(e) {
     const img = e.target;
     if (!img || img.tagName !== 'IMG') return;

@@ -24,31 +24,53 @@
   <meta name="twitter:description" content="Browse and read the Bruno David Gallery exhibition catalogues.">
   <meta name="twitter:image" content="https://lh3.googleusercontent.com/d/1e7Y5sCgp3foWHfrd_VMhZGG_YMU6NA9T=w1200">
 
-  <!-- Google Fonts, the same faces as brunodavidgallery.com: Urbanist (headings), Poppins (text), Roboto Condensed (gallery name) -->
+  <!-- Google Fonts, the same faces as brunodavidgallery.com: Urbanist (headings), Poppins (text).
+       The header's gallery name is not among them: see css/header.css. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Roboto+Condensed:wght@400;700&family=Urbanist:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Urbanist:wght@400;500&display=swap" rel="stylesheet">
 
   <!-- PDF.js -->
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 
   <link rel="stylesheet" href="/css/style.css?v=12">
+  <!-- The header of brunodavidgallery.com, copied rule for rule -->
+  <link rel="stylesheet" href="/css/header.css?v=3">
   <!-- The gallery site's type and lines, the Selected publications row, and the look of the list -->
-  <link rel="stylesheet" href="/css/publications.css?v=3">
+  <link rel="stylesheet" href="/css/publications.css?v=5">
 </head>
 <body>
 
-  <!-- Site Header -->
-  <header id="site-header" role="banner">
-    <div class="header-inner">
-      <a href="https://www.brunodavidgallery.com" class="site-title" id="site-title-link" aria-label="Bruno David Gallery" target="_top">
-        Bruno David Gallery
-      </a>
-      <nav class="site-nav" aria-label="Main navigation">
-        <a href="/" class="nav-link nav-link--home" aria-label="Publications home">Publications</a>
-        <a href="https://www.lulu.com/spotlight/brunodavidgallerypublications" class="nav-link nav-link--purchase" target="_blank" rel="noopener noreferrer">Purchase Catalogs</a>
+  <!-- Site Header: a copy of the header on every other page of brunodavidgallery.com
+       (the gallery name, "/ PUBLICATIONS", and MENU +), sized and placed by the same
+       rules as the site's own custom CSS (css/header.css). The Squarespace header is
+       hidden on the Publications page, so this one stands in for it. -->
+  <header id="site-header" class="bd-header" role="banner">
+    <div class="bd-header-inner">
+      <div class="bd-title">
+        <a href="https://www.brunodavidgallery.com/" class="bd-site-title" target="_top">Bruno David Gallery</a><span class="bd-breadcrumb"><span class="bd-sep" aria-hidden="true">/</span><a href="/" aria-current="page">Publications</a></span>
+      </div>
+      <nav class="bd-menu-nav" id="bd-menu-nav" aria-label="Main navigation" hidden>
+        <a href="https://www.brunodavidgallery.com/" target="_top">Home</a>
+        <a href="https://www.brunodavidgallery.com/artists" target="_top">Artists</a>
+        <a href="https://www.brunodavidgallery.com/exhibition" target="_top">Exhibitions</a>
+        <a href="https://www.brunodavidgallery.com/publications" target="_top" aria-current="page">Publications</a>
+        <a href="https://www.brunodavidgallery.com/directions" target="_top">Directions</a>
+        <a href="https://www.brunodavidgallery.com/news" target="_top">News</a>
+        <a href="https://www.brunodavidgallery.com/secondary-market" target="_top">Secondary Market</a>
+        <a href="https://www.brunodavidgallery.com/events" target="_top">Events</a>
+        <a href="https://brunodavidartconsultant.com/" target="_top">Corporate Art Consulting</a>
+        <a href="https://www.brunodavidgallery.com/store" target="_top">Store</a>
       </nav>
+      <button type="button" class="bd-burger" id="bd-menu-btn" aria-expanded="false" aria-controls="bd-menu-nav">
+        <span class="sr-only" id="bd-menu-btn-label">Open Menu</span>
+      </button>
     </div>
+    <form class="bd-search" id="bd-search" action="https://www.brunodavidgallery.com/search" method="get" target="_top" role="search" hidden>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg>
+      <label for="bd-search-q" class="sr-only">Search the gallery site</label>
+      <input type="search" id="bd-search-q" name="q" placeholder="Type here to search" autocomplete="off">
+    </form>
   </header>
 
   <!-- Main App Container -->
@@ -247,9 +269,10 @@
     };
   </script>
   <script src="/js/pdf-renderer.js?v=4"></script>
-  <script src="/js/selected.js?v=3"></script>
-  <script src="/js/library.js?v=22"></script>
+  <script src="/js/header.js?v=1"></script>
+  <script src="/js/selected.js?v=4"></script>
+  <script src="/js/library.js?v=23"></script>
   <script src="/js/reader.js?v=8"></script>
-  <script src="/js/app.js?v=6"></script>
+  <script src="/js/app.js?v=7"></script>
 </body>
 </html>
