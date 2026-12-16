@@ -10,7 +10,8 @@
  *    /publications?catalog=<id>&page=<n>. Opening such a link loads the app
  *    straight into that catalogue. (The script is in docs/squarespace-embed.html.)
  *
- * 2. The share button in the reader's toolbar: on a phone or tablet it opens
+ * 2. The share button in the reader's toolbar (it shares the gallery-page link
+ *    when that script is on the page, and a direct link to this app otherwise): on a phone or tablet it opens
  *    the device's own share sheet; on a computer a small panel with the link,
  *    Copy link, and Email / Facebook / LinkedIn / X.
  */
@@ -19,6 +20,29 @@ const Share = (() => {
 
   const GALLERY_PAGE = 'https://www.brunodavidgallery.com/publications';
   const EMBEDDED = window.top !== window.self;
+
+  // Whether the gallery page runs the script in docs/squarespace-embed.html.
+  // Only then does a /publications?catalog=… link open a catalogue, so until it
+  // says hello, shared links point at this app directly (which also opens the
+  // catalogue, with the same header).
+  let _galleryLinks = false;
+  const TRUSTED_PARENT = /^https:\/\/((www\.)?brunodavidgallery\.com|([a-z0-9-]+\.)?catalog-flipbook-app\.pages\.dev)$/;
+  window.addEventListener('message', e => {
+    if (e.source === window.parent && TRUSTED_PARENT.test(e.origin) && e.data && e.data.type === 'bdg-embed') {
+      _galleryLinks = true;
+    }
+  });
+  if (EMBEDDED) {
+    try { window.parent.postMessage({ type: 'bdg-publications-hello' }, '*'); } catch (e) { /* nothing to do */ }
+  }
+
+  /** The link to share for an app path: the gallery page when it can open it, else this app. */
+  function shareUrl(path = location.pathname, withPage = true) {
+    if (_galleryLinks) return galleryUrl(path, withPage);
+    const m = /^\/catalog\/([^/]+)(?:\/page\/(\d+))?/.exec(path);
+    if (!m) return location.origin + '/';
+    return `${location.origin}/catalog/${m[1]}` + (withPage && m[2] && m[2] !== '1' ? `/page/${m[2]}` : '');
+  }
 
   /** The gallery-site address for an app path such as /catalog/x/page/12. */
   function galleryUrl(path = location.pathname, withPage = true) {
@@ -62,7 +86,7 @@ const Share = (() => {
 
   const $btn = document.getElementById('btn-share');
   const $panel = document.getElementById('share-panel');
-  if (!$btn || !$panel) return { galleryUrl };
+  if (!$btn || !$panel) return { galleryUrl, shareUrl };
 
   const $url = document.getElementById('share-url');
   const $copy = document.getElementById('share-copy');
@@ -80,7 +104,7 @@ const Share = (() => {
     return m ? m[1] : '1';
   }
   function _link() {
-    return galleryUrl(location.pathname, $atPage.checked);
+    return shareUrl(location.pathname, $atPage.checked);
   }
 
   function _fill() {
@@ -162,5 +186,5 @@ const Share = (() => {
   // Going to another catalogue or back to the library closes it.
   _onNavigate = () => _close(false);
 
-  return { galleryUrl, close: () => _close(false) };
+  return { galleryUrl, shareUrl, close: () => _close(false) };
 })();

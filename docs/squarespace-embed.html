@@ -29,10 +29,16 @@
   if (c && SLUG.test(c)) path = '/catalog/' + c + (p && /^\d+$/.test(p) && p !== '1' ? '/page/' + p : '');
   frame.src = APP + path;
 
+  // Tell the app this page can open catalogue links, so it shares them.
+  function hello() { try { frame.contentWindow.postMessage({ type: 'bdg-embed', v: 1 }, APP); } catch (e) {} }
+  frame.addEventListener('load', hello);
+
   // 2. Keep the address and the tab title in step with the app.
   var baseTitle = document.title;
   window.addEventListener('message', function (e) {
-    if (e.origin !== APP || !e.data || e.data.type !== 'bdg-publications') return;
+    if (e.origin !== APP || !e.data) return;
+    if (e.data.type === 'bdg-publications-hello') { hello(); return; }
+    if (e.data.type !== 'bdg-publications') return;
     var m = /^\/catalog\/([a-z0-9-]+)(?:\/page\/(\d+))?/.exec(e.data.path || '');
     var search = m ? '?catalog=' + m[1] + (m[2] && m[2] !== '1' ? '&page=' + m[2] : '') : '';
     if (search !== location.search) history.replaceState(history.state, '', location.pathname + search + location.hash);
