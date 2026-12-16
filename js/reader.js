@@ -84,6 +84,7 @@ const Reader = (() => {
 
       // Preload adjacent spreads
       _preloadAdjacent(_currentSpread);
+      _checkEndOfCatalog();   // opened straight onto the last page: show More catalogs there too
 
     } catch (err) {
       // The flipbook could not get the PDF (proxy down or over its daily limit).
@@ -140,6 +141,7 @@ const Reader = (() => {
 
     // Hide related
     if ($relatedSection) $relatedSection.hidden = true;
+    _relatedClosed = false;
 
     _catalog = null;
     _isFlipping = false;
@@ -601,30 +603,64 @@ const Reader = (() => {
     _checkEndOfCatalog();
   }
 
+  let _relatedFor = null;      // the catalogue the panel was last built for
+  let _relatedClosed = false;  // closed by the reader on this catalogue's last spread
+
   function _checkEndOfCatalog() {
     if (!$relatedSection || !$relatedGrid) return;
     if (_currentSpread < _numSpreads - 1) {
       $relatedSection.hidden = true;
+      _relatedClosed = false;
       return;
     }
-    // Last spread — show related
-    const related = Library.getRelated(_catalog.id, 3);
-    if (related.length === 0) return;
+    if (_relatedClosed) return;
+    _showRelated();
+  }
 
-    $relatedGrid.innerHTML = related.map(c => {
-      const { artist, catalog: catalogName } = Library.splitTitle(c.title);
-      return `
-      <div class="related-card" data-id="${c.id}" role="button" tabindex="0" aria-label="Open ${_escHtml(Library.displayTitle(c.title))}">
-        ${catalogName ? `<div class="related-card-title">${_escHtml(catalogName)}</div>` : ''}
-        <div class="related-card-cat">${_escHtml(artist)}</div>
-      </div>`;
-    }).join('');
+  /** The "More catalogs" panel on the last spread: covers, artist, title. */
+  async function _showRelated() {
+    const id = _catalog.id;
+    if (_relatedFor !== id) {
+      const picks = await Library.getRelated(id, 3);
+      if (!_catalog || _catalog.id !== id || !picks.length) return;   // moved on meanwhile
+      _relatedFor = id;
+      $relatedGrid.innerHTML = picks.map(({ catalog: c, reason }) => {
+        const { artist, catalog: catalogName } = Library.splitTitle(c.title);
+        const cover = Library.coverUrl(c, 400);
+        const cover2x = Library.coverUrl(c, 800);
+        const kicker = reason === 'artist' ? 'Same artist' : 'Similar style';
+        return `
+        <a class="related-card" href="/catalog/${encodeURIComponent(c.id)}" data-id="${_escHtml(c.id)}"
+           aria-label="${_escHtml(kicker)}: ${_escHtml(Library.displayTitle(c.title))}">
+          <span class="related-cover">
+            ${cover ? `<img src="${_escHtml(cover)}" srcset="${_escHtml(cover)} 400w, ${_escHtml(cover2x)} 800w"
+                 sizes="(max-width: 767px) 30vw, 220px" alt="" decoding="async">` : ''}
+          </span>
+          <span class="related-kicker">${kicker}</span>
+          <span class="related-card-artist">${_escHtml(artist)}</span>
+          ${catalogName ? `<span class="related-card-title">${_escHtml(catalogName)}</span>` : ''}
+        </a>`;
+      }).join('');
 
-    $relatedGrid.querySelectorAll('.related-card').forEach(card => {
-      card.addEventListener('click', () => App.navigate(`/catalog/${card.dataset.id}`));
-    });
+      $relatedGrid.querySelectorAll('.related-card').forEach(card => {
+        card.addEventListener('click', e => {
+          e.preventDefault();
+          App.navigate(`/catalog/${card.dataset.id}`);
+        });
+      });
+      // Each cover fades in once it has arrived, instead of popping in.
+      $relatedGrid.querySelectorAll('.related-cover img').forEach(img => {
+        const show = () => img.classList.add('is-in');
+        if (img.complete && img.naturalWidth) show(); else img.addEventListener('load', show, { once: true });
+      });
 
-    $relatedSection.hidden = false;
+      const close = document.getElementById('related-close');
+      if (close && !close.dataset.wired) {
+        close.dataset.wired = '1';
+        close.addEventListener('click', () => { _relatedClosed = true; $relatedSection.hidden = true; });
+      }
+    }
+    if (_currentSpread === _numSpreads - 1 && !_relatedClosed) $relatedSection.hidden = false;
   }
 
   function _updateURL() {

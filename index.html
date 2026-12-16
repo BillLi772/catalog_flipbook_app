@@ -37,7 +37,7 @@
   <!-- The header of brunodavidgallery.com, copied rule for rule -->
   <link rel="stylesheet" href="/css/header.css?v=3">
   <!-- The gallery site's type and lines, the Selected publications row, and the look of the list -->
-  <link rel="stylesheet" href="/css/publications.css?v=5">
+  <link rel="stylesheet" href="/css/publications.css?v=6">
 </head>
 <body>
 
@@ -228,8 +228,13 @@
       </aside>
 
       <!-- Related catalogs (shown at end) -->
-      <div class="related-catalogs" id="related-catalogs" hidden>
-        <h2 class="related-title">More Catalogs</h2>
+      <div class="related-catalogs" id="related-catalogs" role="region" aria-labelledby="related-title" hidden>
+        <div class="related-head">
+          <h2 class="related-title" id="related-title">More catalogs</h2>
+          <button type="button" class="related-close" id="related-close" aria-label="Close more catalogs">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
+          </button>
+        </div>
         <div class="related-grid" id="related-grid"></div>
       </div>
     </section>
@@ -271,8 +276,8 @@
   <script src="/js/pdf-renderer.js?v=4"></script>
   <script src="/js/header.js?v=1"></script>
   <script src="/js/selected.js?v=4"></script>
-  <script src="/js/library.js?v=23"></script>
-  <script src="/js/reader.js?v=8"></script>
+  <script src="/js/library.js?v=24"></script>
+  <script src="/js/reader.js?v=10"></script>
   <script src="/js/app.js?v=7"></script>
 </body>
 </html>
