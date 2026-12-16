@@ -419,12 +419,17 @@
 .reader-thumbnails::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, .18); }
 .reader-thumbnails .thumbnails-list { padding: 18px 20px; gap: 16px; }
 .reader-thumbnails .thumbnail-item {
-  border: 0; outline: 1px solid transparent; outline-offset: 3px;
-  box-shadow: 0 1px 1px rgba(0, 0, 0, .04), 0 8px 16px -10px rgba(0, 0, 0, .3);
-  transition: outline-color .2s ease, transform .3s cubic-bezier(.22, 1, .36, 1);
+  border: 0; background: transparent;
+  transition: transform .3s cubic-bezier(.22, 1, .36, 1);
 }
-.reader-thumbnails .thumbnail-item:hover { transform: translateY(-2px); outline-color: rgba(0, 0, 0, .15); }
-.reader-thumbnails .thumbnail-item.active { outline-color: var(--color-text); }
+.reader-thumbnails .thumbnail-item canvas {
+  outline: 1px solid transparent; outline-offset: 3px;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, .04), 0 8px 16px -10px rgba(0, 0, 0, .3);
+  transition: outline-color .2s ease;
+}
+.reader-thumbnails .thumbnail-item:hover { transform: translateY(-2px); }
+.reader-thumbnails .thumbnail-item:hover canvas { outline-color: rgba(0, 0, 0, .15); }
+.reader-thumbnails .thumbnail-item.active canvas { outline-color: var(--color-text); }
 .reader-thumbnails .thumbnail-num {
   position: static; display: block; padding-top: 6px; background: transparent;
   font-family: var(--font-primary); font-size: .62rem; letter-spacing: .12em; color: var(--color-text-muted);
