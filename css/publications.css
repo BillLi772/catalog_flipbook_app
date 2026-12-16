@@ -272,12 +272,13 @@
    (library.js, getRelated). It can be closed to see the last pages. */
 #related-catalogs.related-catalogs {
   bottom: calc(var(--reader-toolbar-height) + 1.5rem);
-  width: min(92vw, 760px);
-  padding: 22px 26px 24px;
-  background: rgba(255, 255, 255, .97);
-  -webkit-backdrop-filter: none; backdrop-filter: none;
-  border: 0;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 24px 60px -18px rgba(0, 0, 0, .32);
+  width: min(92vw, 800px);
+  padding: 28px 34px 30px;
+  /* airy: mostly see-through frosted white, the page faintly visible behind it */
+  background: rgba(255, 255, 255, .72);
+  -webkit-backdrop-filter: blur(22px) saturate(1.1); backdrop-filter: blur(22px) saturate(1.1);
+  border: 1px solid rgba(255, 255, 255, .6);
+  box-shadow: 0 18px 50px -22px rgba(0, 0, 0, .18);
   color: var(--color-text);
   font-family: var(--font-primary);
 }
@@ -286,7 +287,7 @@
 }
 @keyframes related-in { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
-.related-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.related-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
 #related-catalogs .related-title {
   margin: 0; font-family: var(--font-primary); font-size: .75rem; font-weight: 400;
   letter-spacing: .2em; text-transform: uppercase; color: var(--color-text);
@@ -299,19 +300,19 @@
 .related-close:hover, .related-close:focus-visible { color: var(--color-text); }
 .related-close:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
 
-#related-catalogs .related-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+#related-catalogs .related-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
 #related-catalogs .related-card {
   display: flex; flex-direction: column; min-width: 0; padding: 0; border: 0; background: none;
   color: inherit; text-decoration: none; cursor: pointer;
 }
 #related-catalogs .related-card:hover { background: none; }
 .related-cover {
-  position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; padding: 9%;
-  background: #f1f0ed; overflow: hidden;
+  position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; padding: 11%;
+  background: rgba(241, 240, 237, .55); overflow: hidden;
 }
 .related-cover img {
   max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain;
-  box-shadow: 0 1px 1px rgba(0, 0, 0, .05), 0 10px 18px -10px rgba(0, 0, 0, .45);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, .04), 0 10px 18px -12px rgba(0, 0, 0, .35);
   opacity: 0; transition: opacity .5s ease, transform .5s cubic-bezier(.22, 1, .36, 1);
 }
 .related-cover img.is-in { opacity: 1; }
@@ -321,7 +322,7 @@
 #related-catalogs .related-card:focus-visible .related-cover { outline: 1px solid var(--color-text); outline-offset: 3px; }
 
 .related-kicker {
-  margin-top: 12px; font-size: .62rem; letter-spacing: .16em; text-transform: uppercase; color: var(--color-text-muted);
+  margin-top: 14px; font-size: .62rem; letter-spacing: .16em; text-transform: uppercase; color: var(--color-text-muted);
 }
 .related-card-artist { margin-top: 4px; font-size: .85rem; font-weight: 500; line-height: 1.35; }
 #related-catalogs .related-card-title {
