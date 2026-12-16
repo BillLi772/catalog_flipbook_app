@@ -114,6 +114,9 @@ const Share = (() => {
     $url.value = url;
     const e = encodeURIComponent;
     document.getElementById('share-email').href = `mailto:?subject=${e(title)}&body=${e(text + '\n\n' + url)}`;
+    // For people whose email is in the browser rather than a mail app:
+    document.getElementById('share-gmail').href =
+      `https://mail.google.com/mail/?view=cm&fs=1&su=${e(title)}&body=${e(text + '\n\n' + url)}`;
     document.getElementById('share-facebook').href = `https://www.facebook.com/sharer/sharer.php?u=${e(url)}`;
     document.getElementById('share-linkedin').href = `https://www.linkedin.com/sharing/share-offsite/?url=${e(url)}`;
     document.getElementById('share-x').href = `https://x.com/intent/post?text=${e(text)}&url=${e(url)}`;
@@ -168,6 +171,14 @@ const Share = (() => {
     }
     $copy.textContent = ok ? 'Copied' : 'Press ⌘C to copy';
     if (ok) setTimeout(() => { $copy.textContent = 'Copy link'; }, 2000);
+  });
+
+  // Email: open the computer's mail app. A mailto: link inside a frame, or in a
+  // new tab, is often ignored, so it goes through the top window instead.
+  document.getElementById('share-email').addEventListener('click', ev => {
+    ev.preventDefault();
+    const href = ev.currentTarget.href;
+    try { window.top.location.href = href; } catch (err) { window.location.href = href; }
   });
 
   $atPage.addEventListener('change', _fill);
