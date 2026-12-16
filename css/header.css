@@ -59,7 +59,7 @@
   text-decoration: none;
   transform: scaleY(1.2);
 }
-.bd-breadcrumb { font-weight: 400; text-transform: uppercase; }
+.bd-breadcrumb { margin-left: 5px; font-weight: 400; text-transform: uppercase; }   /* the site's gap after the name (a space in its smaller title font) */
 .bd-breadcrumb a { color: inherit; text-decoration: none; }
 .bd-breadcrumb a:hover { text-decoration: underline; text-underline-offset: .15em; }
 .bd-sep { opacity: .45; margin: 0 .3em; }
