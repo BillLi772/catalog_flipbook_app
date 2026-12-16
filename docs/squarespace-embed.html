@@ -1,0 +1,49 @@
+<!--
+  The Publications page on brunodavidgallery.com: paste all of this into its Code block,
+  in place of the old single <iframe> line.
+
+  What it adds to the old embed:
+  - the address bar follows the open catalogue
+      /publications?catalog=colangelo-carmon-configured-disfigured&page=12
+    so a copied address, a bookmark or Back opens that catalogue, and the browser tab
+    shows the catalogue's title;
+  - opening such an address loads the app straight into that catalogue and page;
+  - allow="web-share; clipboard-write; fullscreen": the share button can open the
+    phone's share sheet and copy the link, and the full-screen button works.
+-->
+<iframe id="bd-publications" title="Publications — Bruno David Gallery"
+        data-app="https://catalog-flipbook-app.pages.dev"
+        style="width:100%; height:90vh; border:none; display:block;"
+        allow="web-share; clipboard-write; fullscreen" allowfullscreen></iframe>
+<noscript><p><a href="https://catalog-flipbook-app.pages.dev/">Open the publications</a></p></noscript>
+<script>
+(function () {
+  var frame = document.getElementById('bd-publications');
+  var APP = frame.getAttribute('data-app');
+  var SLUG = /^[a-z0-9][a-z0-9-]*$/;
+
+  // 1. Open the catalogue named in the address, if any.
+  var q = new URLSearchParams(location.search);
+  var c = q.get('catalog'), p = q.get('page');
+  var path = '/';
+  if (c && SLUG.test(c)) path = '/catalog/' + c + (p && /^\d+$/.test(p) && p !== '1' ? '/page/' + p : '');
+  frame.src = APP + path;
+
+  // Tell the app this page can open catalogue links, so it shares them.
+  function hello() { try { frame.contentWindow.postMessage({ type: 'bdg-embed', v: 1 }, APP); } catch (e) {} }
+  frame.addEventListener('load', hello);
+
+  // 2. Keep the address and the tab title in step with the app.
+  var baseTitle = document.title;
+  window.addEventListener('message', function (e) {
+    if (e.origin !== APP || !e.data) return;
+    if (e.data.type === 'bdg-publications-hello') { hello(); return; }
+    if (e.data.type !== 'bdg-publications') return;
+    var m = /^\/catalog\/([a-z0-9-]+)(?:\/page\/(\d+))?/.exec(e.data.path || '');
+    var search = m ? '?catalog=' + m[1] + (m[2] && m[2] !== '1' ? '&page=' + m[2] : '') : '';
+    if (search !== location.search) history.replaceState(history.state, '', location.pathname + search + location.hash);
+    var t = m && e.data.title ? String(e.data.title).replace(/\s+—\s+Bruno David Gallery$/, '') : '';
+    document.title = t ? t + ' | Publications | Bruno David Gallery' : baseTitle;
+  });
+})();
+</script>

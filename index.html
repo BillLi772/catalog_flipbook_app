@@ -37,7 +37,7 @@
   <!-- The header of brunodavidgallery.com, copied rule for rule -->
   <link rel="stylesheet" href="/css/header.css?v=3">
   <!-- The gallery site's type and lines, the Selected publications row, and the look of the list -->
-  <link rel="stylesheet" href="/css/publications.css?v=7">
+  <link rel="stylesheet" href="/css/publications.css?v=11">
 </head>
 <body>
 
@@ -211,7 +211,13 @@
                 <path d="M6 2V6H2M12 6V2H16M16 12H12V16M2 12H6V16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
               </svg>
             </button>
-            <button class="toolbar-btn toolbar-help" id="btn-shortcuts" aria-label="Keyboard shortcuts (?)">
+            <button class="toolbar-btn" id="btn-share" aria-label="Share this catalogue" aria-haspopup="dialog" aria-expanded="false" aria-controls="share-panel">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M9 11.5V2.5M5.75 5.5L9 2.25L12.25 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M6 8H4.5C3.95 8 3.5 8.45 3.5 9V15C3.5 15.55 3.95 16 4.5 16H13.5C14.05 16 14.5 15.55 14.5 15V9C14.5 8.45 14.05 8 13.5 8H12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <button class="toolbar-btn toolbar-help" id="btn-shortcuts" aria-label="Help: buttons and keyboard shortcuts (?)">
               <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
                 <circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="1.5"/>
                 <path d="M7 7C7 5.9 7.9 5 9 5C10.1 5 11 5.9 11 7C11 8.1 10 8.5 9 9.5V10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
@@ -219,6 +225,30 @@
               </svg>
             </button>
           </div>
+        </div>
+      </div>
+
+      <!-- Share: a link to this catalogue on brunodavidgallery.com (js/share.js) -->
+      <div class="share-panel" id="share-panel" role="dialog" aria-labelledby="share-title" hidden>
+        <div class="share-head">
+          <h2 class="share-title" id="share-title">Share this catalogue</h2>
+          <button type="button" class="share-close" id="share-close" aria-label="Close">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="share-link">
+          <label for="share-url" class="sr-only">Link to this catalogue</label>
+          <input type="text" id="share-url" readonly spellcheck="false">
+          <button type="button" class="share-copy" id="share-copy">Copy link</button>
+        </div>
+        <label class="share-page"><input type="checkbox" id="share-at-page"> <span>Open at page <span id="share-page-num">1</span></span></label>
+        <div class="share-ways">
+          <a id="share-email">Email</a>
+          <a id="share-gmail" target="_blank" rel="noopener noreferrer">Gmail</a>
+          <a id="share-facebook" target="_blank" rel="noopener noreferrer">Facebook</a>
+          <a id="share-linkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a id="share-x" target="_blank" rel="noopener noreferrer">X</a>
+          <button type="button" id="share-more" hidden>More…</button>
         </div>
       </div>
 
@@ -242,21 +272,38 @@
 
   <!-- Keyboard Shortcuts Overlay -->
   <div id="shortcuts-overlay" class="shortcuts-overlay" role="dialog" aria-modal="true"
-       aria-label="Keyboard shortcuts" hidden>
+       aria-labelledby="help-heading" hidden>
     <div class="shortcuts-backdrop"></div>
     <div class="shortcuts-content">
-      <button class="shortcuts-close" id="shortcuts-close" aria-label="Close keyboard shortcuts">×</button>
-      <h2 class="shortcuts-heading">Keyboard Shortcuts</h2>
-      <dl class="shortcuts-list">
-        <div class="shortcut-row"><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous / Next page</dd></div>
-        <div class="shortcut-row"><dt><kbd>Home</kbd></dt><dd>First page</dd></div>
-        <div class="shortcut-row"><dt><kbd>End</kbd></dt><dd>Last page</dd></div>
-        <div class="shortcut-row"><dt><kbd>F</kbd></dt><dd>Toggle fullscreen</dd></div>
-        <div class="shortcut-row"><dt><kbd>T</kbd></dt><dd>Toggle thumbnails</dd></div>
-        <div class="shortcut-row"><dt><kbd>+</kbd> <kbd>-</kbd></dt><dd>Zoom in / out</dd></div>
-        <div class="shortcut-row"><dt><kbd>Esc</kbd></dt><dd>Close reader / overlay</dd></div>
-        <div class="shortcut-row"><dt><kbd>?</kbd></dt><dd>Show / hide shortcuts</dd></div>
-      </dl>
+      <button class="shortcuts-close" id="shortcuts-close" aria-label="Close help">×</button>
+      <div class="help-columns">
+        <section class="help-section">
+          <h2 class="shortcuts-heading" id="help-heading">Buttons</h2>
+          <dl class="help-list">
+          <div class="help-row"><dt><span class="help-icons"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M11 4L6 9L11 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="help-name">Library</span></dt><dd>Back to all publications</dd></div>
+          <div class="help-row"><dt><span class="help-icons"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M11 4L6 9L11 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M7 4L12 9L7 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="help-name">Previous / Next</span></dt><dd>Turn the page. You can also click or swipe the page itself</dd></div>
+          <div class="help-row"><dt><span class="help-icons"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 9H16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="9" r="3" fill="currentColor"/></svg></span><span class="help-name">Slider</span></dt><dd>Drag to jump to any page</dd></div>
+          <div class="help-row"><dt><span class="help-icons"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M5.5 8H10.5M13 13L16 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M8 5.5V10.5M5.5 8H10.5M13 13L16 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><span class="help-name">Zoom out / in</span></dt><dd>Look closer at a page</dd></div>
+          <div class="help-row"><dt><span class="help-icons"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="2" y="2" width="5" height="6" rx="0.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><rect x="2" y="10" width="5" height="6" rx="0.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><rect x="11" y="2" width="5" height="6" rx="0.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><rect x="11" y="10" width="5" height="6" rx="0.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><span class="help-name">Pages</span></dt><dd>Show every page; click one to go to it</dd></div>
+          <div class="help-row"><dt><span class="help-icons"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 6V2H6M12 2H16V6M16 12V16H12M6 16H2V12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><span class="help-name">Full screen</span></dt><dd>Read with nothing else on screen</dd></div>
+          <div class="help-row"><dt><span class="help-icons"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 11.5V2.5M5.75 5.5L9 2.25L12.25 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 8H4.5C3.95 8 3.5 8.45 3.5 9V15C3.5 15.55 3.95 16 4.5 16H13.5C14.05 16 14.5 15.55 14.5 15V9C14.5 8.45 14.05 8 13.5 8H12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><span class="help-name">Share</span></dt><dd>Copy a link to this catalogue, or send it by email or social media</dd></div>
+          <div class="help-row"><dt><span class="help-icons"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M7 7C7 5.9 7.9 5 9 5C10.1 5 11 5.9 11 7C11 8.1 10 8.5 9 9.5V10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="13" r="0.75" fill="currentColor"/></svg></span><span class="help-name">Help</span></dt><dd>This guide</dd></div>
+          </dl>
+        </section>
+        <section class="help-section help-keys">
+          <h2 class="shortcuts-heading">Keyboard shortcuts</h2>
+          <dl class="shortcuts-list">
+            <div class="shortcut-row"><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous / Next page</dd></div>
+            <div class="shortcut-row"><dt><kbd>Home</kbd></dt><dd>First page</dd></div>
+            <div class="shortcut-row"><dt><kbd>End</kbd></dt><dd>Last page</dd></div>
+            <div class="shortcut-row"><dt><kbd>F</kbd></dt><dd>Toggle fullscreen</dd></div>
+            <div class="shortcut-row"><dt><kbd>T</kbd></dt><dd>Toggle thumbnails</dd></div>
+            <div class="shortcut-row"><dt><kbd>+</kbd> <kbd>-</kbd></dt><dd>Zoom in / out</dd></div>
+            <div class="shortcut-row"><dt><kbd>Esc</kbd></dt><dd>Close reader / overlay</dd></div>
+            <div class="shortcut-row"><dt><kbd>?</kbd></dt><dd>Show / hide this help</dd></div>
+          </dl>
+        </section>
+      </div>
     </div>
   </div>
 
@@ -278,6 +325,7 @@
   <script src="/js/selected.js?v=4"></script>
   <script src="/js/library.js?v=24"></script>
   <script src="/js/reader.js?v=11"></script>
+  <script src="/js/share.js?v=3"></script>
   <script src="/js/app.js?v=7"></script>
 </body>
 </html>
