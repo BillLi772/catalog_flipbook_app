@@ -3,7 +3,7 @@
 
    The numbers are the gallery site's own (its Squarespace custom CSS):
    - 20px from the edge of the window (16px on phones)
-   - the gallery name: Roboto Condensed bold, 30px, 1px apart, drawn 1.2x taller
+   - the gallery name: the system sans-serif, bold, 30px, 1px apart, drawn 1.2x taller
      (on phones 16-22px, not stretched)
    - the page name after it: the same face at regular weight, upper case, with a
      faint "/" (.3em either side) — hidden below 1024px, as on the site
@@ -14,7 +14,10 @@
 
 #site-header.bd-header {
   --bd-page-margin: 20px;
-  --bd-title-font: 'Roboto Condensed', 'Arial Narrow', Arial, sans-serif;
+  /* The site's CSS asks for "Roboto Condensed", sans-serif but never loads Roboto
+     Condensed, so visitors see their system's sans-serif (Helvetica on a Mac and
+     iPhone, Arial on Windows), stretched 1.2x. The same here, so the two match. */
+  --bd-title-font: Helvetica, Arial, sans-serif;
   --bd-title-size: 30px;
   --bd-menu-link-size: clamp(20px, 2.2vw, 34px);
   --bd-menu-gap-x: 1.8vw;

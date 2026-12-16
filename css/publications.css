@@ -2,8 +2,8 @@
    publications.css — loaded after style.css.
 
    1. Brings the page in line with the rest of brunodavidgallery.com: the same
-      typefaces (Urbanist for headings, Poppins for text, Roboto Condensed for
-      the gallery name), the same sizes, light weights and hairline rules.
+      typefaces (Urbanist for headings, Poppins for text; the header is in
+      css/header.css), the same sizes, light weights and hairline rules.
    2. The top of the library: the title and the "Selected publications" row of covers.
    3. The list: a bar with its heading, search and the artist menu, then every
       publication as a uniform tile with a caption underneath.
@@ -13,7 +13,6 @@
 :root {
   --font-primary: 'Poppins', 'Helvetica Neue', Arial, sans-serif;
   --font-heading: 'Urbanist', 'Poppins', 'Helvetica Neue', Arial, sans-serif;
-  --font-brand: 'Roboto Condensed', 'Arial Narrow', Arial, sans-serif;
   --color-bg: #ffffff;                        /* a white page; the gallery site itself is #fafafa */
   --color-text: #28282a;
   --color-text-muted: #6f6f72;
