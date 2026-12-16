@@ -84,6 +84,7 @@ const Reader = (() => {
 
       // Preload adjacent spreads
       _preloadAdjacent(_currentSpread);
+      _checkEndOfCatalog();   // opened straight onto the last page: show More catalogs there too
 
     } catch (err) {
       // The flipbook could not get the PDF (proxy down or over its daily limit).
