@@ -9,6 +9,7 @@
 const App = (() => {
 
   let _currentView = null; // 'library' | 'reader'
+  let _libraryScroll = 0;  // where the list was when a catalogue was opened
 
   // ──────────────────────────────────────────────
   // Boot
@@ -75,7 +76,8 @@ const App = (() => {
   // ──────────────────────────────────────────────
 
   async function _showLibrary() {
-    if (_currentView === 'reader') {
+    const fromReader = _currentView === 'reader';
+    if (fromReader) {
       Reader.destroy();
     }
     _currentView = 'library';
@@ -86,10 +88,17 @@ const App = (() => {
 
     await Library.init();
 
+    // Back from a catalogue: return to the same place in the list, at once
+    // (not with the page's smooth scrolling, which would run the whole way down).
+    if (fromReader && _libraryScroll) {
+      window.scrollTo({ top: _libraryScroll, left: 0, behavior: 'instant' });
+    }
+
     document.title = 'Publications — Bruno David Gallery';
   }
 
   async function _showReader(slug, page) {
+    if (_currentView === 'library') _libraryScroll = window.scrollY;
     // Ensure library data is loaded (needed for getCatalog + getRelated)
     if (_currentView !== 'library') {
       // Silent init so catalog data is available

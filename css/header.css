@@ -1,0 +1,175 @@
+/* ==========================================================================
+   header.css — the header of brunodavidgallery.com, on the Publications page.
+
+   The numbers are the gallery site's own (its Squarespace custom CSS):
+   - 20px from the edge of the window (16px on phones)
+   - the gallery name: Roboto Condensed bold, 30px, 1px apart, drawn 1.2x taller
+     (on phones 16-22px, not stretched)
+   - the page name after it: the same face at regular weight, upper case, with a
+     faint "/" (.3em either side) — hidden below 1024px, as on the site
+   - MENU + on the right; it opens the site's menu in the header itself and the
+     + turns into a ×
+   - 1.5vw above and below on wide screens; no rule under it; it scrolls away
+   ========================================================================== */
+
+#site-header.bd-header {
+  --bd-page-margin: 20px;
+  --bd-title-font: 'Roboto Condensed', 'Arial Narrow', Arial, sans-serif;
+  --bd-title-size: 30px;
+  --bd-menu-link-size: clamp(20px, 2.2vw, 34px);
+  --bd-menu-gap-x: 1.8vw;
+  --bd-search-inset: 7vw;
+  --bd-ease: cubic-bezier(.2, .7, .1, 1);
+  position: relative;
+  z-index: 100;
+  height: auto;
+  background: transparent;
+  border: 0;
+  color: var(--color-text, #28282a);
+}
+#site-header.bd-header[hidden] { display: none; }
+
+.bd-header-inner {
+  display: flex;
+  align-items: flex-start;
+  padding: 1.5vw var(--bd-page-margin);
+}
+
+/* The gallery name and "/ PUBLICATIONS" share one 45px line, on one baseline. */
+.bd-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-family: var(--bd-title-font);
+  font-size: var(--bd-title-size);
+  line-height: 1.5em;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bd-site-title {
+  display: inline-block;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: inherit;
+  text-decoration: none;
+  transform: scaleY(1.2);
+}
+.bd-breadcrumb { font-weight: 400; text-transform: uppercase; }
+.bd-breadcrumb a { color: inherit; text-decoration: none; }
+.bd-breadcrumb a:hover { text-decoration: underline; text-underline-offset: .15em; }
+.bd-sep { opacity: .45; margin: 0 .3em; }
+
+/* MENU + */
+.bd-burger {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: .3em;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: inherit;
+  font-family: var(--bd-title-font);
+  font-size: var(--bd-title-size);
+  font-weight: 700;
+  line-height: 1.5em;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.bd-burger::before { content: 'Menu'; display: inline-block; transform: scaleY(1.2); }
+.bd-burger::after {
+  content: '';
+  flex: none;
+  width: .8em;
+  height: .8em;
+  background-image: linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor);
+  background-size: 100% .045em, .045em 100%;
+  background-position: center, center;
+  background-repeat: no-repeat;
+  transition: transform .45s var(--bd-ease);
+}
+.bd-burger:focus-visible { outline: 1px solid currentColor; outline-offset: 6px; }
+.bd-header--open .bd-burger::before { display: none; }
+.bd-header--open .bd-burger::after { transform: rotate(45deg); }
+
+/* The menu, open: the site's pages in a line after the gallery name, then search. */
+.bd-header--open .bd-breadcrumb { display: none; }
+.bd-menu-nav {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--bd-menu-gap-x);
+  row-gap: .15em;
+  margin: 0 var(--bd-menu-gap-x) 0 calc(var(--bd-menu-gap-x) * 1.6);
+}
+.bd-menu-nav[hidden], .bd-search[hidden] { display: none; }
+.bd-menu-nav a {
+  padding: .1em 0;
+  font-family: var(--bd-title-font);
+  font-size: var(--bd-menu-link-size);
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  color: inherit;
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .bd-menu-nav a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .12em; }
+}
+.bd-menu-nav a:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+
+.bd-search {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1.4em;
+  padding: .5em var(--bd-search-inset) 1.1em var(--bd-page-margin);
+}
+.bd-search svg { flex: none; width: 1em; height: 1em; opacity: .6; }
+.bd-search input {
+  width: 100%;
+  max-width: 280px;
+  padding: .35em 0;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--font-primary, 'Poppins', sans-serif);
+  font-size: 15px;
+  color: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.bd-search input:focus { outline: none; border-bottom-width: 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .bd-header--open .bd-menu-nav,
+  .bd-header--open .bd-search { animation: bd-menu-in .3s var(--bd-ease) both; }
+}
+@keyframes bd-menu-in { from { opacity: 0; transform: translateY(-.4em); } to { opacity: 1; transform: none; } }
+
+/* The site hides the page name below 1024px. */
+@media (max-width: 1023px) {
+  .bd-breadcrumb { display: none; }
+}
+
+/* Phones */
+@media (max-width: 767px) {
+  #site-header.bd-header { --bd-page-margin: 16px; --bd-title-size: clamp(16px, calc(6.2vw - 4px), 22px); }
+  .bd-header-inner { flex-wrap: wrap; align-items: center; padding-top: 11px; padding-bottom: 11px; }
+  .bd-title { flex: 1 1 auto; line-height: 1.2em; letter-spacing: .8px; }
+  .bd-site-title { letter-spacing: .8px; transform: none; }
+  .bd-burger { margin-left: 12px; }
+  /* the menu goes under the gallery name, full width */
+  .bd-menu-nav { order: 3; flex: 0 0 100%; margin: .6em 0 0; }
+  .bd-search { justify-content: flex-start; gap: .6em; padding: .3em var(--bd-page-margin) .9em; }
+  .bd-search input { max-width: none; font-size: 16px; }   /* 16px: an iPhone does not zoom in on it */
+}

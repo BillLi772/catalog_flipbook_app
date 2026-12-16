@@ -40,7 +40,8 @@ const Library = (() => {
   let _artistFilter = '';   // selected artist name, or '' for all
   let _searchQuery = '';
   let _sortOrder = 'alpha';
-  let _imageObserver = null;
+  let _imageObserver = null;   // starts loading a cover well before it scrolls into view
+  let _revealObserver = null;  // fades a tile in as it comes into view
   let _initialized = false;
   let _controlsReady = false; // search box and artist list are wired once
 
@@ -56,7 +57,16 @@ const Library = (() => {
     _gridEl = document.getElementById('catalog-grid');
     _noResultsEl = document.getElementById('no-results');
 
-    _setupImageObserver();
+    _setupObservers();
+
+    // Coming back from the reader: the list is already built, so leave it as it
+    // is. Building it again made every cover load and fade in a second time.
+    if (_allCatalogs.length) {
+      _renderHero();
+      _initialized = true;
+      return;
+    }
+
     await _loadCatalogs();
 
     // app.js calls init() every time the library is shown, including on the way
@@ -74,10 +84,8 @@ const Library = (() => {
   }
 
   function destroy() {
-    if (_imageObserver) {
-      _imageObserver.disconnect();
-      _imageObserver = null;
-    }
+    if (_imageObserver) { _imageObserver.disconnect(); _imageObserver = null; }
+    if (_revealObserver) { _revealObserver.disconnect(); _revealObserver = null; }
     _initialized = false;
   }
 
@@ -187,19 +195,45 @@ const Library = (() => {
       });
     });
 
-    // Fade in cover images when they load
+    // Covers: the first rows load at once; the rest are fetched a couple of
+    // screens before they are reached (see _setupObservers), so they are
+    // usually there by the time they scroll into view.
     _gridEl.querySelectorAll('.cover-img').forEach(img => {
-      if (img.complete && img.naturalWidth > 0) { img.classList.add('loaded'); }
-      else { img.addEventListener('load', () => img.classList.add('loaded')); }
-      // Should Google ever stop honouring the JPEG option, ask once more the plain way.
-      img.addEventListener('error', () => {
-        if (img.dataset.retried || !img.dataset.plain) return;
-        img.dataset.retried = '1';
-        img.removeAttribute('srcset');
-        img.removeAttribute('sizes');
-        img.src = img.dataset.plain;
-      });
+      _wireCover(img);
+      if (img.dataset.src) _imageObserver.observe(img);
     });
+
+    // Tiles fade in as they come into view.
+    _gridEl.querySelectorAll('.catalog-card').forEach(card => _revealObserver.observe(card));
+  }
+
+  /** Show a cover once it has arrived and been decoded, so it never flashes in half-drawn. */
+  function _wireCover(img) {
+    const show = instantly => {
+      if (img.classList.contains('loaded')) return;
+      if (instantly) { img.classList.add('instant', 'loaded'); return; }
+      const done = () => requestAnimationFrame(() => img.classList.add('loaded'));
+      if (img.decode) img.decode().then(done, done); else done();
+    };
+    if (img.getAttribute('src') && img.complete && img.naturalWidth > 0) show(true);   // already in the browser's cache
+    else img.addEventListener('load', () => show(false));
+    // Should Google ever stop honouring the JPEG option, ask once more the plain way.
+    img.addEventListener('error', () => {
+      if (!img.getAttribute('src') || img.dataset.retried || !img.dataset.plain) return;
+      img.dataset.retried = '1';
+      img.removeAttribute('srcset');
+      img.removeAttribute('sizes');
+      img.src = img.dataset.plain;
+    });
+  }
+
+  /** Give a waiting cover its real address, which starts the download. */
+  function _startCover(img) {
+    if (!img.dataset.src) return;
+    if (img.dataset.srcset) img.srcset = img.dataset.srcset;
+    img.src = img.dataset.src;
+    delete img.dataset.src;
+    delete img.dataset.srcset;
   }
 
   function _updateCount(n) {
@@ -226,6 +260,7 @@ const Library = (() => {
   // says roughly how wide a cover is drawn at each window width; it follows the
   // columns set in css/publications.css.
   const COVER_WIDTHS = [400, 600, 800];
+  const EAGER_COVERS = 12;   // two or three rows: what can be on screen when the page opens
   const COVER_SIZES = '(max-width: 768px) 36vw, (max-width: 1024px) 23vw, (max-width: 1599px) 17vw, (max-width: 2099px) 13.5vw, 11vw';
 
   function _cardHTML(c, index) {
@@ -235,20 +270,26 @@ const Library = (() => {
     const srcset = hasDriveId ? COVER_WIDTHS.map(w => `${_thumbUrl(c.driveFileId, w)} ${w}w`).join(', ') : '';
     const { artist, catalog } = splitTitle(c.title);
     const label = displayTitle(c.title);
-    // The first row is above the fold on most screens — load those eagerly so
-    // the page never opens to a wall of placeholders.
-    const eager = index < 4;
+    // The first rows are on screen when the page opens: they load at once.
+    // The others keep their address in data-src until _imageObserver hands it
+    // over, a couple of screens ahead of the reader.
+    const eager = index < EAGER_COVERS;
+    const imgSrc = eager
+      ? `src="${_esc(thumb)}" srcset="${_esc(srcset)}" fetchpriority="${index < 4 ? 'high' : 'auto'}"`
+      : `data-src="${_esc(thumb)}" data-srcset="${_esc(srcset)}"`;
+    // A cover that is loading shows the plain grey tile and nothing else: no
+    // coloured block or title text that would flash before the cover arrives.
+    // Only a catalogue with no cover at all gets its title written on the tile.
     return `
-      <article class="catalog-card" data-id="${_esc(c.id)}" tabindex="0"
+      <article class="catalog-card reveal" data-id="${_esc(c.id)}" tabindex="0"
                role="button" aria-label="Open ${_esc(label)}">
         <div class="card-image-wrap">
-          ${thumb ? `<img class="cover-img" src="${_esc(thumb)}" srcset="${_esc(srcset)}" sizes="${COVER_SIZES}"
+          ${thumb ? `<img class="cover-img" ${imgSrc} sizes="${COVER_SIZES}"
                           data-plain="${_esc(_thumbUrl(c.driveFileId, 600, ''))}" alt="" aria-hidden="true"
-                          loading="${eager ? 'eager' : 'lazy'}" decoding="async"
-                          ${eager ? 'fetchpriority="high"' : ''}>` : ''}
-          <div class="card-cover-placeholder" style="background-color:${_esc(color)}${!thumb ? ';position:relative' : ''}">
+                          decoding="async">` : `
+          <div class="card-cover-placeholder" style="background-color:${_esc(color)};position:relative">
             <span class="placeholder-title">${_esc(label)}</span>
-          </div>
+          </div>`}
         </div>
         ${artist ? `<p class="card-artist">${_esc(artist)}</p>` : ''}
         <h3 class="card-title">${_esc(catalog)}</h3>
@@ -424,92 +465,44 @@ const Library = (() => {
   }
 
   // ──────────────────────────────────────────────
-  // Lazy image loading
+  // Lazy loading and the fade-in on scroll
   // ──────────────────────────────────────────────
 
-  // Concurrency limiter — max 3 PDFs fetched at once
-  let _activeRenders = 0;
-  const _renderWaitQueue = [];
-  const _MAX_CONCURRENT = 4;
-
-  function _acquireRenderSlot() {
-    if (_activeRenders < _MAX_CONCURRENT) {
-      _activeRenders++;
-      return Promise.resolve();
-    }
-    return new Promise(resolve => _renderWaitQueue.push(resolve));
-  }
-
-  function _releaseRenderSlot() {
-    _activeRenders--;
-    if (_renderWaitQueue.length > 0) {
-      _activeRenders++;
-      _renderWaitQueue.shift()();
-    }
-  }
-
-  function _setupImageObserver() {
-    const observe = (wrap) => _renderPDFCover(wrap);
+  function _setupObservers() {
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (!('IntersectionObserver' in window)) {
-      _imageObserver = { observe, disconnect: () => {} };
+      // Very old browser: load everything and show it as it comes.
+      _imageObserver = _imageObserver || { observe: _startCover, disconnect() {} };
+      _revealObserver = _revealObserver || { observe: card => card.classList.add('is-in'), disconnect() {} };
       return;
     }
 
-    _imageObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
+    // Covers start downloading about two screens before they are reached, so a
+    // normal scroll never runs into an empty tile. (Browsers' own lazy loading
+    // waits much longer in Safari, which is what made covers pop in late.)
+    if (!_imageObserver) {
+      _imageObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
           _imageObserver.unobserve(entry.target);
-          _renderPDFCover(entry.target);
-        }
-      });
-    }, { rootMargin: '300px' });
-  }
+          _startCover(entry.target);
+        });
+      }, { rootMargin: '1600px 0px 1600px 0px' });
+    }
 
-  async function _renderPDFCover(wrap) {
-    const driveId = wrap.dataset.driveId;
-    const catalogId = wrap.dataset.catalogId;
-    if (!driveId || !catalogId) return;
-
-    const catalog = _allCatalogs.find(c => c.id === catalogId);
-    const color = catalog?.color || '#e0dbd4';
-
-    // Show loading state (aspect-ratio:3/4 from CSS keeps uniform height)
-    wrap.innerHTML = `<div class="cover-loading" style="background:${color}">
-      <div class="cover-loading-bar"></div>
-    </div>`;
-
-    await _acquireRenderSlot();
-    try {
-      if (!wrap.isConnected) return;
-
-      const renderer = new PDFRenderer();
-      const url = PDFRenderer.buildUrl(driveId);
-      await renderer.load(url);
-      const canvas = await renderer.renderPage(1, 400);
-
-      if (!wrap.isConnected) { renderer.destroy(); return; }
-
-      canvas.style.width = '100%';
-      canvas.style.height = 'auto';
-      canvas.style.display = 'block';
-      canvas.style.opacity = '0';
-      canvas.style.transition = 'opacity 400ms ease';
-
-      wrap.innerHTML = '';
-      wrap.appendChild(canvas);
-      wrap.classList.add('cover-loaded'); // remove fixed aspect-ratio
-      requestAnimationFrame(() => { canvas.style.opacity = '1'; });
-
-      renderer.destroy();
-    } catch (err) {
-      if (!wrap.isConnected) return;
-      wrap.innerHTML = `
-        <div class="card-cover-placeholder" style="background-color:${color}">
-          <span class="placeholder-title">${_esc(catalog?.title || '')}</span>
-        </div>`;
-    } finally {
-      _releaseRenderSlot();
+    // Tiles fade and rise into place as they come into view; the ones arriving
+    // together (a row) follow one another by a few hundredths of a second.
+    if (!_revealObserver) {
+      _revealObserver = new IntersectionObserver(entries => {
+        const arriving = entries.filter(e => e.isIntersecting).map(e => e.target);
+        arriving.forEach((card, i) => {
+          _revealObserver.unobserve(card);
+          if (reduced) { card.classList.add('is-in'); return; }
+          card.style.setProperty('--reveal-delay', `${Math.min(i, 7) * 55}ms`);
+          card.classList.add('is-in');
+        });
+      }, { rootMargin: '0px 0px -4% 0px', threshold: 0.01 });
     }
   }
 

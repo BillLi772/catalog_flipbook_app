@@ -18,7 +18,6 @@
   --color-text: #28282a;
   --color-text-muted: #6f6f72;
   --color-border: rgba(40, 40, 42, .13);      /* hairlines */
-  --header-height: 76px;
   --site-text: .9rem;                         /* 14.4px, the site's text size */
   /* The page uses the width of the window, as the main site does, with that site's 3vw at each
      side (style.css had capped it at 1400px, which left wide bands of white on large screens). */
@@ -26,27 +25,7 @@
   --site-gutter: clamp(2rem, 3vw, 4.5rem);
 }
 
-/* Header, as on the gallery site: the name, this page as "/ PUBLICATIONS", and one link.
-   Like the site's own header it has no rule under it and scrolls away with the page. */
-#site-header { position: static; border-bottom: 0; }
-.header-inner { gap: 0; padding: 0 var(--site-gutter); }
-.site-title {
-  font-family: var(--font-brand); font-weight: 700; font-size: clamp(1.3rem, 2.87vw, 1.875rem);
-  letter-spacing: 1px; text-transform: uppercase; line-height: 1;
-}
-.site-nav { flex: 1 1 auto; gap: 0; overflow: visible; }
-.nav-link {
-  font-size: var(--site-text); font-weight: 400; letter-spacing: 0; text-transform: none;
-  color: var(--color-text); padding: .5rem 0;
-}
-.nav-link::after { display: none; }
-.nav-link--home {
-  font-family: var(--font-brand); font-size: clamp(1.3rem, 2.87vw, 1.875rem); font-weight: 400;
-  letter-spacing: 1px; text-transform: uppercase; line-height: 1; padding: 0 0 0 9px;
-}
-.nav-link--home::before { content: '/'; opacity: .45; margin-right: 9px; }
-.nav-link--purchase { margin-left: auto; color: var(--color-text); }
-.nav-link--purchase:hover, .nav-link--home:hover { color: var(--color-text); opacity: .6; }
+/* The header is in css/header.css, a copy of the gallery site's own. */
 
 /* Lighter weights elsewhere in the app (reader, messages). */
 .reader-back { font-weight: 400; letter-spacing: .04em; }
@@ -70,8 +49,17 @@
 .sp-inner { max-width: var(--max-width, 1400px); margin: 0 auto; padding: 0 var(--site-gutter); }
 
 /* Same type and spacing as the "Exhibitions" title on the gallery site. */
+/* The title, with the link to buy printed copies at the far end of its line
+   (it used to sit in the header, which now matches the rest of the site). */
+.sp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1.5rem; padding-top: 60px; }
+.sp-buy {
+  flex: 0 0 auto; font-size: var(--site-text); line-height: 1.5; color: var(--color-text);
+  text-decoration: none; white-space: nowrap;
+}
+.sp-buy:hover, .sp-buy:focus-visible { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.sp-buy:focus-visible { outline: none; }
 .sp-title {
-  margin: 0; padding-top: 60px;
+  margin: 0;
   font-family: var(--font-heading); font-weight: 400; font-size: min(4rem, calc(3.6vw + 1rem));
   letter-spacing: -.02em; line-height: 1.056;
 }
@@ -81,7 +69,7 @@
   letter-spacing: 3px; line-height: 1.5; text-transform: uppercase;
 }
 .sp-label[hidden] { display: none; }
-.sp-title + .sp-label { margin-top: 56px; }
+.sp-head + .sp-label { margin-top: 56px; }
 
 /* The row itself: covers only, edge to edge, moved by selected.js with a transform. */
 .sp-viewport {
@@ -105,7 +93,12 @@
   position: relative; display: block; width: var(--sp-w); height: var(--sp-h); overflow: hidden;
   background: #f1f0ed; transition: transform .6s cubic-bezier(.22, 1, .36, 1), box-shadow .6s ease;
 }
-.sp-cover img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.sp-cover img {
+  position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover;
+  opacity: 0; transition: opacity .7s ease;   /* selected.js adds .is-in once the cover is decoded */
+}
+.sp-cover img.is-in { opacity: 1; }
+.sp-cover img.is-instant { transition: none; }
 /* a hairline so a white or pale cover keeps its edge against the white page */
 .sp-cover::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgba(40, 40, 42, .08); pointer-events: none; }
 .sp-card:hover .sp-cover, .sp-card:focus-visible .sp-cover {
@@ -136,16 +129,20 @@
 }
 
 /* ── 3. The list ────────────────────────────────────────────────────────── */
-/* Its bar: the heading, with search and the artist menu beside it, between two
-   hairlines. It stays at the top of the window while the list is scrolled, so
-   both are always to hand. The space the cover names appear in is most of the
+/* Its bar: the heading, with search and the artist menu beside it, with no rule
+   above or below it. It stays at the top of the window while the list is
+   scrolled, so both are always to hand. The space the cover names appear in is most of the
    gap above it; .list-top is the rest. */
 .list-top { height: 1.25rem; }
 .list-bar { position: sticky; top: 0; z-index: 50; background: var(--color-bg); }
+/* No rule under the bar: tiles scrolling up under it fade out softly instead of being cut off by a line. */
+.list-bar::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 18px; pointer-events: none;
+  background: linear-gradient(var(--color-bg), rgba(255, 255, 255, 0));
+}
 .list-bar-inner { max-width: var(--max-width, 1400px); margin: 0 auto; padding: 0 var(--site-gutter); }
 .list-bar-row {
   display: flex; align-items: center; justify-content: space-between; gap: 2rem; min-height: 4.25rem;
-  border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border);
 }
 .list-tools { display: flex; align-items: center; gap: 2.25rem; min-width: 0; }
 .list-tools .search-input, .list-tools .sort-select {
@@ -182,8 +179,19 @@
 #catalog-grid .card-image-wrap .cover-img {
   width: 100%; height: auto;
   box-shadow: 0 1px 1px rgba(0, 0, 0, .05), 0 14px 24px -14px rgba(0, 0, 0, .45);
-  transition: opacity .4s ease, transform .5s cubic-bezier(.22, 1, .36, 1), box-shadow .5s ease;
+  opacity: 0;
+  transition: opacity .6s ease, transform .5s cubic-bezier(.22, 1, .36, 1), box-shadow .5s ease;
 }
+#catalog-grid .card-image-wrap .cover-img.loaded { opacity: 1; }
+/* a cover the browser already had (coming back to the page) is simply there */
+#catalog-grid .card-image-wrap .cover-img.instant { transition: transform .5s cubic-bezier(.22, 1, .36, 1), box-shadow .5s ease; }
+
+/* Tiles fade and rise into place as they scroll into view (library.js adds .is-in). */
+#catalog-grid .catalog-card.reveal {
+  opacity: 0; transform: translateY(22px);
+  transition: opacity .8s ease var(--reveal-delay, 0ms), transform 1s cubic-bezier(.22, 1, .36, 1) var(--reveal-delay, 0ms);
+}
+#catalog-grid .catalog-card.reveal.is-in { opacity: 1; transform: none; }
 #catalog-grid .catalog-card:hover .card-image-wrap .cover-img {
   transform: translateY(-6px);
   box-shadow: 0 1px 1px rgba(0, 0, 0, .05), 0 24px 30px -18px rgba(0, 0, 0, .45);
@@ -228,12 +236,8 @@
 }
 @media (max-width: 768px) {
   :root { --site-gutter: 1rem; }
-  .header-inner { padding: .9rem var(--site-gutter) .3rem; column-gap: .75rem; row-gap: .35rem; }
-  .site-title { flex: 1 1 auto; font-size: clamp(1.05rem, 5.1vw, 1.3rem); }   /* the name and the link share a line down to 360px */
-  .site-nav { flex: 0 0 auto; }
-  .nav-link--purchase { margin: 0; padding: .25rem 0; font-size: .78rem; }
-  .sp-title { padding-top: 36px; }
-  .sp-title + .sp-label { margin-top: 34px; }
+  .sp-head { padding-top: 36px; }
+  .sp-head + .sp-label { margin-top: 34px; }
   .sp-label { font-size: .95rem; letter-spacing: 2.5px; }
   .sp-viewport { margin-top: calc(1.4rem - 12px); }
   /* The list bar: the heading on one line, the tools on the next. Scrolled, the
@@ -248,6 +252,16 @@
   #catalog-grid .card-artist { font-size: 1.05rem; }
 }
 
+/* The page itself: scrolling that the page does for you (after a search, say)
+   glides rather than jumps, and the page fades in once the catalogues are loaded
+   instead of appearing all at once. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  #library-content:not([hidden]) { animation: pub-in .6s ease both; }
+}
+@keyframes pub-in { from { opacity: 0; } to { opacity: 1; } }
+
 @media (prefers-reduced-motion: reduce) {
-  .sp-track, .sp-cover, .sp-caption, #catalog-grid .card-image-wrap .cover-img { transition: none; }
+  .sp-track, .sp-cover, .sp-cover img, .sp-caption, #catalog-grid .card-image-wrap .cover-img { transition: none; }
+  #catalog-grid .catalog-card.reveal { opacity: 1; transform: none; transition: none; }
 }
