@@ -454,9 +454,9 @@ const Reader = (() => {
   /**
    * The page turn on phones, where one page shows at a time (the computer's
    * two-page turn is above and is not used here).
-   * Forward: the page lifts from its left edge and turns away, uncovering the
+   * Forward: the page slides off to the left with a slight tilt, uncovering the
    * next page, which is already drawn underneath.
-   * Back: the previous page turns in from the left and settles over the current one.
+   * Back: the previous page slides in from the left over the current one.
    */
   async function _turnSinglePage(step) {
     const target = _currentSpread + step;
@@ -473,27 +473,27 @@ const Reader = (() => {
     sheet.appendChild(shade);
     $book.appendChild(sheet);
 
-    const turned = 'perspective(1400px) rotateY(-108deg)';
-    const flat = 'perspective(1400px) rotateY(0deg)';
-    const timing = { duration: 560, easing: 'cubic-bezier(.33, .05, .2, 1)', fill: 'forwards' };
+    // The page slides off to the left with a slight tilt, the way a swipe
+    // moves it; going back, the previous page slides in from the left.
+    const away = 'translateX(-108%) rotateY(14deg) scale(.97)';
+    const here = 'translateX(0) rotateY(0deg) scale(1)';
+    const timing = { duration: 460, easing: 'cubic-bezier(.25, .8, .25, 1)', fill: 'forwards' };
 
     await new Promise(r => requestAnimationFrame(r));
     let done;
     if (step > 0) {
       _paintPage($canvasRight, $blankRight, toCanvas);      // the next page waits underneath
       done = sheet.animate([
-        { transform: flat, opacity: 1 },
-        { transform: 'perspective(1400px) rotateY(-70deg)', opacity: 1, offset: 0.65 },
-        { transform: turned, opacity: 0 },
+        { transform: here, opacity: 1 },
+        { transform: away, opacity: .2 },
       ], timing);
-      shade.animate([{ opacity: 0 }, { opacity: 0.35 }], timing);
+      shade.animate([{ opacity: 0 }, { opacity: 1 }], timing);
     } else {
       done = sheet.animate([
-        { transform: turned, opacity: 0 },
-        { transform: 'perspective(1400px) rotateY(-70deg)', opacity: 1, offset: 0.35 },
-        { transform: flat, opacity: 1 },
+        { transform: away, opacity: .2 },
+        { transform: here, opacity: 1 },
       ], timing);
-      shade.animate([{ opacity: 0.35 }, { opacity: 0 }], timing);
+      shade.animate([{ opacity: 1 }, { opacity: 0 }], timing);
     }
     try { await done.finished; } catch (e) { /* cancelled: tidy up below */ }
 
@@ -609,7 +609,9 @@ const Reader = (() => {
         if (right) pagesToLoad.push(right);
       }
     }
-    _renderer.preload(pagesToLoad, Math.round(_pageWidth * window.devicePixelRatio));
+    // (The renderer already allows for the screen's pixel density; on phones,
+    // multiplying by it again made pages four times as large and turns slow.)
+    _renderer.preload(pagesToLoad, Math.round(_isMobile ? _pageWidth : _pageWidth * window.devicePixelRatio));
   }
 
   // ──────────────────────────────────────────────
