@@ -27,16 +27,13 @@ class PDFRenderer {
   async load(url) {
     this.destroy();
 
-    // Safari (and every browser on iPhone and iPad, which all use Safari's engine)
-    // draws some of the catalogues' embedded fonts with parts of letters missing,
-    // e.g. the Segoe UI in Thomas Sleet's catalogue. There, PDF.js draws each
-    // letter's outline itself instead of handing the font to the browser.
-    const ua = navigator.userAgent;
-    const webkitOnly = /AppleWebKit/.test(ua) && !/(Chrome|Chromium|Edg|OPR)\//.test(ua);
-
+    // The catalogues' embedded fonts (e.g. the Segoe UI in Thomas Sleet's) lose
+    // parts of letters when the browser draws them: different parts on Safari and
+    // on Windows laptops. So PDF.js draws every letter's outline itself, which
+    // looks the same everywhere and is no slower.
     const loadingTask = pdfjsLib.getDocument({
       url,
-      disableFontFace: webkitOnly,
+      disableFontFace: true,
       cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',
       cMapPacked: true,
       enableXfa: false,

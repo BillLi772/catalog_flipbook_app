@@ -152,7 +152,11 @@ const Reader = (() => {
   // Spread / Page math
   // ──────────────────────────────────────────────
 
+  // On phones (under 768px wide) the reader shows one page at a time, so there a
+  // "spread" is a single page: spread k = page k+1. (It used to keep two-page
+  // spreads and show only their right-hand page, so every other page was skipped.)
   function _calcNumSpreads(totalPages) {
+    if (_isMobile) return totalPages;
     // Spread 0 = [blank, page 1]
     // Spread k = [page 2k, page 2k+1]
     return 1 + Math.ceil((totalPages - 1) / 2);
@@ -160,6 +164,7 @@ const Reader = (() => {
 
   function _getSpreadPages(spreadIndex) {
     const total = _renderer ? _renderer.numPages : 0;
+    if (_isMobile) return { left: null, right: spreadIndex + 1 <= total ? spreadIndex + 1 : null };
     if (spreadIndex === 0) return { left: null, right: 1 };
     const left = spreadIndex * 2;
     const right = left + 1;
@@ -171,6 +176,7 @@ const Reader = (() => {
 
   function _pageToSpread(pageNum) {
     if (pageNum <= 1) return 0;
+    if (_isMobile) return Math.min(pageNum, _renderer ? _renderer.numPages : pageNum) - 1;
     return Math.floor(pageNum / 2);
   }
 
@@ -360,6 +366,7 @@ const Reader = (() => {
       await _crossfadeToSpread(nextSpread);
       return;
     }
+    if (_isMobile) { await _turnSinglePage(1); return; }
 
     const { right: outgoingPage } = _getSpreadPages(_currentSpread);
     const next = _getSpreadPages(nextSpread);
@@ -409,6 +416,7 @@ const Reader = (() => {
       await _crossfadeToSpread(prevSpread);
       return;
     }
+    if (_isMobile) { await _turnSinglePage(-1); return; }
 
     const { left: outgoingPage }  = _getSpreadPages(_currentSpread);
     const prev = _getSpreadPages(prevSpread);
@@ -441,6 +449,63 @@ const Reader = (() => {
         _checkEndOfCatalog();
       }, { once: true });
     }));
+  }
+
+  /**
+   * The page turn on phones, where one page shows at a time (the computer's
+   * two-page turn is above and is not used here).
+   * Forward: the page lifts from its left edge and turns away, uncovering the
+   * next page, which is already drawn underneath.
+   * Back: the previous page turns in from the left and settles over the current one.
+   */
+  async function _turnSinglePage(step) {
+    const target = _currentSpread + step;
+    const fromPage = _getSpreadPages(_currentSpread).right;
+    const toPage = _getSpreadPages(target).right;
+    const [fromCanvas, toCanvas] = await Promise.all([_pageCanvas(fromPage), _pageCanvas(toPage)]);
+
+    const sheetCanvas = step > 0 ? fromCanvas : toCanvas;
+    const sheet = document.createElement('div');
+    sheet.className = 'm-turn';
+    if (sheetCanvas) sheet.appendChild(_cloneCanvas(sheetCanvas));
+    const shade = document.createElement('div');
+    shade.className = 'm-turn-shade';
+    sheet.appendChild(shade);
+    $book.appendChild(sheet);
+
+    const turned = 'perspective(1400px) rotateY(-108deg)';
+    const flat = 'perspective(1400px) rotateY(0deg)';
+    const timing = { duration: 560, easing: 'cubic-bezier(.33, .05, .2, 1)', fill: 'forwards' };
+
+    await new Promise(r => requestAnimationFrame(r));
+    let done;
+    if (step > 0) {
+      _paintPage($canvasRight, $blankRight, toCanvas);      // the next page waits underneath
+      done = sheet.animate([
+        { transform: flat, opacity: 1 },
+        { transform: 'perspective(1400px) rotateY(-70deg)', opacity: 1, offset: 0.65 },
+        { transform: turned, opacity: 0 },
+      ], timing);
+      shade.animate([{ opacity: 0 }, { opacity: 0.35 }], timing);
+    } else {
+      done = sheet.animate([
+        { transform: turned, opacity: 0 },
+        { transform: 'perspective(1400px) rotateY(-70deg)', opacity: 1, offset: 0.35 },
+        { transform: flat, opacity: 1 },
+      ], timing);
+      shade.animate([{ opacity: 0.35 }, { opacity: 0 }], timing);
+    }
+    try { await done.finished; } catch (e) { /* cancelled: tidy up below */ }
+
+    _currentSpread = target;
+    if (step < 0) _paintPage($canvasRight, $blankRight, toCanvas);   // settle, then lift the sheet away
+    sheet.remove();
+
+    _isFlipping = false;
+    _updateUI();
+    _updateURL();
+    _preloadAdjacent(_currentSpread);
+    _checkEndOfCatalog();
   }
 
   /** Build the 3D flip card DOM element */
@@ -941,8 +1006,16 @@ const Reader = (() => {
   }
 
   function _onResize() {
+    const wasMobile = _isMobile;
+    const page = _renderer ? _spreadToDisplayPage(_currentSpread) : 1;
     _isMobile = window.innerWidth < 768;
     _sizeBook();
+    if (_renderer && wasMobile !== _isMobile && !_isFlipping) {
+      // one page at a time <-> two-page spreads: stay on the same page
+      _numSpreads = _calcNumSpreads(_renderer.numPages);
+      _currentSpread = _pageToSpread(page);
+      _renderSpread(_currentSpread).then(() => { _updateUI(); _updateURL(); });
+    }
   }
 
   // ──────────────────────────────────────────────

@@ -472,3 +472,19 @@
   .help-row { grid-template-columns: 1fr; gap: 2px; }
   .help-keys { display: none; }   /* no keyboard on a phone */
 }
+
+
+/* ── 8. The page turn on phones (reader.js, _turnSinglePage) ──────────────
+   One page lifts from its left edge and turns away; the computer's two-page
+   turn is unchanged. */
+.m-turn {
+  position: absolute; inset: 0; z-index: 10; pointer-events: none;
+  transform-origin: left center; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  background: #fff; overflow: hidden; will-change: transform, opacity;
+  box-shadow: 8px 0 24px -12px rgba(0, 0, 0, .35);
+}
+.m-turn canvas { display: block; width: 100%; height: auto; }
+.m-turn-shade {
+  position: absolute; inset: 0; opacity: 0;
+  background: linear-gradient(to left, rgba(0, 0, 0, .35), rgba(0, 0, 0, 0) 70%);
+}
