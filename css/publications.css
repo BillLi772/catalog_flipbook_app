@@ -340,3 +340,66 @@
   .related-card-artist { font-size: .74rem; }
   #related-catalogs .related-card-title { font-size: .7rem; }
 }
+
+
+/* ── 5. Share, in the reader's toolbar ────────────────────────────────────
+   A small airy panel above the share button, in the same frosted white as
+   More catalogs: the link, Copy link, and other ways to send it (js/share.js). */
+.share-panel {
+  position: absolute;
+  right: max(16px, 3vw);
+  bottom: calc(var(--reader-toolbar-height) + 12px);
+  z-index: 60;
+  width: min(380px, calc(100vw - 24px));
+  padding: 20px 22px 18px;
+  background: rgba(255, 255, 255, .86);
+  -webkit-backdrop-filter: blur(22px) saturate(1.1); backdrop-filter: blur(22px) saturate(1.1);
+  border: 1px solid rgba(255, 255, 255, .6);
+  box-shadow: 0 18px 50px -22px rgba(0, 0, 0, .22);
+  color: var(--color-text);
+  font-family: var(--font-primary);
+}
+.share-panel[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .share-panel:not([hidden]) { animation: share-in .35s cubic-bezier(.22, 1, .36, 1) both; }
+}
+@keyframes share-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.share-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.share-title { margin: 0; font-family: var(--font-primary); font-size: .75rem; font-weight: 400; letter-spacing: .2em; text-transform: uppercase; }
+.share-close {
+  display: grid; place-items: center; width: 32px; height: 32px; margin: -8px -8px -8px 0; padding: 0;
+  border: 0; background: none; color: var(--color-text-muted); cursor: pointer;
+}
+.share-close svg { width: 14px; height: 14px; }
+.share-close:hover, .share-close:focus-visible { color: var(--color-text); }
+
+.share-link { display: flex; align-items: stretch; border-bottom: 1px solid var(--color-text); }
+.share-link input {
+  flex: 1 1 auto; min-width: 0; padding: .55em 0; border: 0; background: transparent;
+  font-family: var(--font-primary); font-size: .8rem; color: var(--color-text-muted); outline: none;
+  text-overflow: ellipsis;
+}
+.share-copy {
+  flex: 0 0 auto; padding: .55em 0 .55em 1em; border: 0; background: none; cursor: pointer;
+  font-family: var(--font-primary); font-size: .8rem; font-weight: 500; color: var(--color-text); white-space: nowrap;
+}
+.share-copy:hover, .share-copy:focus-visible { text-decoration: underline; text-underline-offset: 3px; outline: none; }
+
+.share-page { display: flex; align-items: center; gap: .5em; margin-top: 12px; font-size: .78rem; color: var(--color-text-muted); cursor: pointer; }
+.share-page[hidden] { display: none; }
+.share-page input { margin: 0; accent-color: var(--color-text); }
+
+.share-ways { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 16px; }
+.share-ways a, .share-ways button {
+  padding: 0; border: 0; background: none; cursor: pointer;
+  font-family: var(--font-primary); font-size: .8rem; color: var(--color-text); text-decoration: none;
+}
+.share-ways a:hover, .share-ways button:hover,
+.share-ways a:focus-visible, .share-ways button:focus-visible { text-decoration: underline; text-underline-offset: 3px; outline: none; }
+.share-ways button[hidden] { display: none; }
+
+@media (max-width: 767px) {
+  .share-panel { right: 12px; bottom: calc(var(--reader-toolbar-height) + 8px); }
+  .share-link input, .share-copy { font-size: 16px; }   /* no zoom-in on iPhone */
+}
