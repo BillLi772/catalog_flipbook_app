@@ -533,33 +533,117 @@ const Library = (() => {
     return _allCatalogs.find(c => c.id === id) || null;
   }
 
-  /** Return related catalogs: same artist first, then random others, up to n */
-  function getRelated(id, n = 3) {
-    const self = getCatalog(id);
-    if (!self) return [];
-    const selfArtist = _artistName(self).toLowerCase();
+  // ──────────────────────────────────────────────
+  // "More catalogs" at the end of a catalogue
+  // ──────────────────────────────────────────────
+  //
+  // Three suggestions: one more catalogue by the same artist, and two by other
+  // artists whose covers are closest in look — how light or dark, how much
+  // contrast, how colourful, and which colours.
+  //
+  // Each cover's look is a short fingerprint in cover-style.json:
+  //   [lightness 0-100, contrast, colourfulness, 12 hue shares, 5 tone shares]
+  // A catalogue that is not in that file yet (added by a later weekly sync) is
+  // measured from its cover on the spot; it can be suggested elsewhere once the
+  // file is refreshed.
 
-    // Same artist (excluding self)
-    const sameArtist = _allCatalogs.filter(c =>
-      c.id !== id && _artistName(c).toLowerCase() === selfArtist
-    );
+  let _styles = null;   // id -> fingerprint, once cover-style.json has loaded
 
-    if (sameArtist.length >= n) return sameArtist.slice(0, n);
-
-    // Fill remaining slots with a seeded shuffle of other catalogs
-    const others = _allCatalogs.filter(c =>
-      c.id !== id && _artistName(c).toLowerCase() !== selfArtist
-    );
-    // Deterministic shuffle based on catalog id so suggestions stay consistent
-    const seed = id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-    const shuffled = others.slice().sort((a, b) => {
-      const ha = (a.id.charCodeAt(0) * 31 + seed) % 97;
-      const hb = (b.id.charCodeAt(0) * 31 + seed) % 97;
-      return ha - hb;
-    });
-
-    return [...sameArtist, ...shuffled].slice(0, n);
+  async function _loadStyles() {
+    if (_styles) return _styles;
+    try {
+      const res = await fetch('/cover-style.json');
+      _styles = res.ok ? await res.json() : {};
+    } catch (e) { _styles = {}; }
+    return _styles;
   }
 
-  return { init, destroy, getCatalog, getRelated, displayArtist, displayTitle, splitTitle };
+  /** Measure a cover the same way cover-style.json was made (24 x 24 pixels, CIE Lab). */
+  async function _measureCover(c) {
+    if (!c.driveFileId || typeof createImageBitmap !== 'function') return null;
+    try {
+      const res = await fetch(_thumbUrl(c.driveFileId, 96));
+      if (!res.ok) return null;
+      const bmp = await createImageBitmap(await res.blob());
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 24;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(bmp, 0, 0, 24, 24);
+      const px = ctx.getImageData(0, 0, 24, 24).data;
+      const n = px.length / 4, L = [], C = [], hue = new Array(12).fill(0), tone = new Array(5).fill(0);
+      let hueWeight = 0;
+      const lin = v => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+      const f = t => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+      for (let i = 0; i < n; i++) {
+        const R = lin(px[i * 4] / 255), G = lin(px[i * 4 + 1] / 255), B = lin(px[i * 4 + 2] / 255);
+        const fx = f((R * 0.4124 + G * 0.3576 + B * 0.1805) / 0.95047);
+        const fy = f(R * 0.2126 + G * 0.7152 + B * 0.0722);
+        const fz = f((R * 0.0193 + G * 0.1192 + B * 0.9505) / 1.08883);
+        const l = 116 * fy - 16, a = 500 * (fx - fy), b = 200 * (fy - fz), ch = Math.hypot(a, b);
+        L.push(l); C.push(ch); tone[Math.min(4, Math.floor(l / 20))]++;
+        if (ch > 8) { hue[Math.floor(((Math.atan2(b, a) * 180 / Math.PI + 360) % 360) / 30) % 12] += ch; hueWeight += ch; }
+      }
+      const mean = arr => arr.reduce((t, v) => t + v, 0) / arr.length;
+      const mL = mean(L);
+      return [Math.round(mL), Math.round(Math.sqrt(mean(L.map(v => (v - mL) ** 2)))), Math.round(mean(C)),
+              hue.map(v => (hueWeight ? Math.round(v / hueWeight * 99) : 0)), tone.map(v => Math.round(v / n * 99))];
+    } catch (e) { return null; }
+  }
+
+  /** How different two covers look: 0 for the same, larger for further apart. */
+  function _styleDistance(a, b) {
+    const sum = (x, y) => x.reduce((t, v, i) => t + Math.abs(v - y[i]), 0);
+    const light = Math.abs(a[0] - b[0]) / 100;
+    const contrast = Math.abs(a[1] - b[1]) / 40;
+    const colourful = Math.abs(a[2] - b[2]) / 50;
+    // Which colours only counts when both covers have colour to speak of.
+    const hueWeight = Math.min(1, Math.min(a[2], b[2]) / 25);
+    const hues = sum(a[3], b[3]) / 198;
+    const tones = sum(a[4], b[4]) / 198;
+    return 1.3 * light + 0.8 * contrast + 1.0 * colourful + 0.9 * hueWeight * hues + 0.8 * tones;
+  }
+
+  /** Stable "random" order for a fallback, so the suggestions don't change on every visit. */
+  function _seeded(list, seedText) {
+    const h = str => { let x = 2166136261; for (const ch of seedText + str) x = Math.imul(x ^ ch.charCodeAt(0), 16777619); return x >>> 0; };
+    return list.slice().sort((a, b) => h(a.id) - h(b.id));
+  }
+
+  /**
+   * Suggestions for the end of a catalogue:
+   * [{ catalog, reason: 'artist' | 'style' }] — one by the same artist (when
+   * there is another), then by other artists, each a different artist.
+   */
+  async function getRelated(id, n = 3) {
+    const self = getCatalog(id);
+    if (!self) return [];
+    const styles = await _loadStyles();
+    const selfArtist = _artistName(self).toLowerCase();
+    const mine = styles[id] || await _measureCover(self);
+    const near = c => (mine && styles[c.id] ? _styleDistance(mine, styles[c.id]) : Infinity);
+    const byLook = list => (mine ? list.slice().sort((a, b) => near(a) - near(b)) : _seeded(list, id));
+
+    const sameArtist = _allCatalogs.filter(c => c.id !== id && _artistName(c).toLowerCase() === selfArtist);
+    const others = _allCatalogs.filter(c => _artistName(c).toLowerCase() !== selfArtist);
+
+    const picks = [];
+    if (sameArtist.length) picks.push({ catalog: byLook(sameArtist)[0], reason: 'artist' });
+
+    const usedArtists = new Set();
+    for (const c of byLook(others)) {
+      if (picks.length >= n) break;
+      const artist = _artistName(c).toLowerCase();
+      if (usedArtists.has(artist)) continue;          // two different artists, not two of one
+      usedArtists.add(artist);
+      picks.push({ catalog: c, reason: 'style' });
+    }
+    return picks;
+  }
+
+  /** A cover image address for a catalogue (null if it has none). */
+  function coverUrl(c, width = 600) {
+    return c && c.driveFileId ? _thumbUrl(c.driveFileId, width) : null;
+  }
+
+  return { init, destroy, getCatalog, getRelated, coverUrl, displayArtist, displayTitle, splitTitle };
 })();
