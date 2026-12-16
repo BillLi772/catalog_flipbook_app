@@ -319,9 +319,36 @@ const Reader = (() => {
     ctx.drawImage(rendered, 0, 0);
   }
 
+  /** Draw an already-rendered page at once (no waiting), so nothing flashes blank in between. */
+  function _paintPage(canvas, blankEl, rendered) {
+    if (!rendered) {
+      canvas.style.display = 'none';
+      blankEl.style.display = '';
+      return;
+    }
+    blankEl.style.display = 'none';
+    canvas.style.display = '';
+    canvas.width = rendered.width;
+    canvas.height = rendered.height;
+    canvas.style.width = '100%';
+    canvas.style.height = 'auto';
+    canvas.getContext('2d').drawImage(rendered, 0, 0);
+  }
+
+  /** Render (or take from the cache) a page, or null for no page. */
+  function _pageCanvas(pageNum) {
+    return pageNum ? _renderer.renderPage(pageNum, Math.round(_pageWidth)).catch(() => null) : Promise.resolve(null);
+  }
+
   // ──────────────────────────────────────────────
   // Page flip animation
   // ──────────────────────────────────────────────
+  //
+  // Turning a page: the page that will lie underneath is drawn there *before*
+  // the turn starts, so the lifting page uncovers the next page, as in a real
+  // book (it used to uncover an empty half that then popped in). When the turn
+  // ends, the page it lands on is drawn from pages already rendered, in the same
+  // frame as the turning page is removed, so there is no blank moment.
 
   async function flipForward() {
     if (_isFlipping || _currentSpread >= _numSpreads - 1) return;
@@ -335,36 +362,33 @@ const Reader = (() => {
     }
 
     const { right: outgoingPage } = _getSpreadPages(_currentSpread);
-    const { left: incomingPage }  = _getSpreadPages(nextSpread);
+    const next = _getSpreadPages(nextSpread);
+    const incomingPage = next.left;
 
-    // Pre-render both pages needed for flip
-    const [outCanvas, inCanvas] = await Promise.all([
-      outgoingPage ? _renderer.renderPage(outgoingPage, Math.round(_pageWidth * window.devicePixelRatio)) : null,
-      incomingPage ? _renderer.renderPage(incomingPage, Math.round(_pageWidth * window.devicePixelRatio)) : null,
+    // Render every page the turn needs first: the two faces of the turning
+    // page and the page underneath it.
+    const [outCanvas, inCanvas, underCanvas] = await Promise.all([
+      _pageCanvas(outgoingPage),
+      _pageCanvas(incomingPage),
+      _pageCanvas(next.right),
     ]);
 
-    // Build flip card
+    // Build flip card (it starts exactly over the current right page)
     const flipCard = _buildFlipCard('forward', outCanvas, inCanvas);
     $book.appendChild(flipCard);
 
-    // Hide static right page (flip card covers it)
-    $pageRight.style.visibility = 'hidden';
-    $pageRight.style.overflow = 'visible'; // Safari: allow 3D child
-
     // Double rAF to force layout before starting transition
     requestAnimationFrame(() => requestAnimationFrame(() => {
+      // The next right page goes underneath, hidden by the card until it lifts.
+      _paintPage($canvasRight, $blankRight, underCanvas);
       flipCard.classList.add('is-flipping');
 
-      flipCard.addEventListener('transitionend', async () => {
+      flipCard.addEventListener('transitionend', () => {
         _currentSpread = nextSpread;
 
-        // Update book pages
-        await _renderSpread(_currentSpread);
-
-        // Teardown flip card
+        // The turned page lands on the left: draw it there and remove the card in one go.
+        _paintPage($canvasLeft, $blankLeft, inCanvas);
         flipCard.remove();
-        $pageRight.style.visibility = '';
-        $pageRight.style.overflow = '';
 
         _isFlipping = false;
         _updateUI();
@@ -387,35 +411,34 @@ const Reader = (() => {
     }
 
     const { left: outgoingPage }  = _getSpreadPages(_currentSpread);
-    const { right: incomingPage } = _getSpreadPages(prevSpread);
+    const prev = _getSpreadPages(prevSpread);
+    const incomingPage = prev.right;
 
-    const [outCanvas, inCanvas] = await Promise.all([
-      outgoingPage ? _renderer.renderPage(outgoingPage, Math.round(_pageWidth * window.devicePixelRatio)) : null,
-      incomingPage ? _renderer.renderPage(incomingPage, Math.round(_pageWidth * window.devicePixelRatio)) : null,
+    const [outCanvas, inCanvas, underCanvas] = await Promise.all([
+      _pageCanvas(outgoingPage),
+      _pageCanvas(incomingPage),
+      _pageCanvas(prev.left),
     ]);
 
     const flipCard = _buildFlipCard('backward', outCanvas, inCanvas);
     $book.appendChild(flipCard);
 
-    $pageLeft.style.visibility = 'hidden';
-    $pageLeft.style.overflow = 'visible';
-
     requestAnimationFrame(() => requestAnimationFrame(() => {
+      // The previous left page goes underneath, uncovered as the page turns back.
+      _paintPage($canvasLeft, $blankLeft, underCanvas);
       flipCard.classList.add('is-flipping');
 
-      flipCard.addEventListener('transitionend', async () => {
+      flipCard.addEventListener('transitionend', () => {
         _currentSpread = prevSpread;
 
-        await _renderSpread(_currentSpread);
-
+        _paintPage($canvasRight, $blankRight, inCanvas);
         flipCard.remove();
-        $pageLeft.style.visibility = '';
-        $pageLeft.style.overflow = '';
 
         _isFlipping = false;
         _updateUI();
         _updateURL();
         _preloadAdjacent(_currentSpread);
+        _checkEndOfCatalog();
       }, { once: true });
     }));
   }
