@@ -1,9 +1,10 @@
-name: Weekly catalog sync
+name: Daily catalog sync
 
 on:
   schedule:
-    # Every Sunday at 6:00 AM UTC
-    - cron: '0 6 * * 0'
+    # Every day at 6:00 AM UTC (was weekly). A PDF replaced in Google Drive
+    # gets a new file ID, so the site must pick it up within a day.
+    - cron: '0 6 * * *'
   # Allow running manually from the GitHub Actions tab
   workflow_dispatch:
 
