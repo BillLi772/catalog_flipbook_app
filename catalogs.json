@@ -1,6 +1,6 @@
 {
   "folderUrl": "https://drive.google.com/drive/folders/1U2_lMcMB8IxVL-1HVIHtF8N9FarJ18aL",
-  "generated": "2026-12-13T20:59:52.922Z",
+  "generated": "2026-12-18T19:11:22.281Z",
   "catalogs": [
     {
       "id": "downen-jill-emplacement",
@@ -8,10 +8,22 @@
       "subtitle": "",
       "category": "Exhibition",
       "date": "",
-      "driveFileId": "1OOE2LAUe6cq23CNGk9sSG1o8toZuXrjY",
+      "driveFileId": "1uo68jJhj-I1u1iZgixq0_kOzdtZZfuEO",
       "coverImage": "covers/downen-jill-emplacement.jpg",
       "pageCount": 0,
       "featured": true,
+      "color": null
+    },
+    {
+      "id": "schwaiger-frank-alchemy-a-brush-with-the-universal",
+      "title": "Schwaiger Frank : Alchemy   A Brush With The Universal",
+      "subtitle": "",
+      "category": "Exhibition",
+      "date": "",
+      "driveFileId": "1fEvCbrsvLwSjw1w-fakw2U9_Ei7rOWCN",
+      "coverImage": "covers/schwaiger-frank-alchemy-a-brush-with-the-universal.jpg",
+      "pageCount": 0,
+      "featured": false,
       "color": null
     },
     {
@@ -20,20 +32,8 @@
       "subtitle": "",
       "category": "Exhibition",
       "date": "",
-      "driveFileId": "12prq9x8hy-jA3roo_YonPYwanrfItepe",
+      "driveFileId": "16M-xVPJq59fVnz94tGDcSZHCfrUafDQx",
       "coverImage": "covers/sleet-thomas-down-river-prayer-is-verb.jpg",
-      "pageCount": 0,
-      "featured": false,
-      "color": null
-    },
-    {
-      "id": "schwaiger-frank-alchemy",
-      "title": "Schwaiger Frank : Alchemy",
-      "subtitle": "",
-      "category": "Exhibition",
-      "date": "",
-      "driveFileId": "1HPUiDMTVrrWPeSO5ZZE3W2FBv0r_TXx_",
-      "coverImage": "covers/schwaiger-frank-alchemy.jpg",
       "pageCount": 0,
       "featured": false,
       "color": null
